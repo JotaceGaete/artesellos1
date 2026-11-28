@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCategories } from '@/lib/useCategories';
 import { categoryLabelFrom } from '@/lib/categories';
 import { useEffect, useMemo, useState } from 'react';
-import ShippingEstimator from '@/components/ShippingEstimator';
+import ShippingEstimator, { deliveryCost } from '@/components/ShippingEstimator';
 import ProductImageGallery from '@/components/ProductImageGallery';
 import { Product } from '@/types/product';
 import { formatPrice } from '@/lib/pricingUtils';
@@ -52,7 +52,9 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
   }, [product.slug])
 
   // Estado para el costo de envío (se actualiza desde ShippingEstimator)
-  const [shippingCost, setShippingCost] = useState<number>(0);
+  const [delivery, setDelivery] = useState<'shipping' | 'pickup'>('shipping');
+  const shippingCost = deliveryCost((parseFloat(product.price) + inkSurcharge) * quantity, delivery);
+  const deliveryLabel = delivery === 'pickup' ? 'Retiro en tienda (Bannen 83, local 4, Coronel)' : 'Envío a domicilio';
 
   // Generar mensaje de WhatsApp
   const whatsappMessage = useMemo(() => {
@@ -67,10 +69,12 @@ Detalles:
 ${selectedShellName ? `- Color de carcaza: ${selectedShellName}` : ''}
 
 Precio unitario: ${formatPrice(parseFloat(product.price) + inkSurcharge)}
-Total: ${formatPrice(totalPrice)}
+Modalidad: ${deliveryLabel}
+Entrega: ${shippingCost === 0 ? 'Gratis' : formatPrice(shippingCost)}
+Total: ${formatPrice(totalPrice + shippingCost)}
 
 ¿Podrían confirmarme disponibilidad y forma de pago?`;
-  }, [product.name, product.price, quantity, inkColor, inkSurcharge, selectedShell, colorVariants]);
+  }, [product.name, product.price, quantity, inkColor, inkSurcharge, selectedShell, colorVariants, deliveryLabel, shippingCost]);
 
   const whatsappUrl = `https://wa.me/56922384216?text=${encodeURIComponent(whatsappMessage)}`;
 
@@ -83,7 +87,7 @@ Total: ${formatPrice(totalPrice)}
     const selectedShellName = selectedShell ? colorVariants.find(v => v.color_slug === selectedShell)?.color_name || selectedShell : '';
     const detalle = `${quantity}_x_${product.name}${selectedShellName ? `_${selectedShellName}` : ''}_tinta_${inkColor}`.replace(/\s+/g, '_');
     
-    return `/pagar?monto=${total}&detalle=${encodeURIComponent(detalle)}`;
+    return `/pagar?monto=${total}&detalle=${encodeURIComponent(detalle + ' | ' + deliveryLabel)}`;
   }, [product.name, product.price, quantity, inkColor, inkSurcharge, shippingCost, selectedShell, colorVariants]);
 
   return (
@@ -278,9 +282,16 @@ Total: ${formatPrice(totalPrice)}
 
           {/* Estimador de envío */}
           <div className="border-t pt-6">
+            <fieldset className="mb-4 space-y-2">
+              <legend className="font-semibold mb-2">Modalidad de entrega</legend>
+              <label className="flex gap-2 items-center"><input type="radio" name="delivery" checked={delivery === 'shipping'} onChange={() => setDelivery('shipping')} /> Envío a domicilio</label>
+              <label className="flex gap-2 items-center"><input type="radio" name="delivery" checked={delivery === 'pickup'} onChange={() => setDelivery('pickup')} /> Retiro en tienda — Gratis</label>
+              {delivery === 'pickup' && <p className="text-sm text-gray-600">Bannen 83, local 4, Coronel</p>}
+            </fieldset>
             <ShippingEstimator 
               unitPrice={parseFloat(product.price) + inkSurcharge}
-              onShippingCalculated={setShippingCost}
+              delivery={delivery}
+              quantity={quantity}
             />
           </div>
 
