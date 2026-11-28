@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseAdmin } from '@/lib/supabaseServer'
 import { requireAdminSession } from '@/lib/adminSession'
 
+// Ajuste puntual de stock (sin consumidores conocidos; el panel usa /api/admin/inventario).
 // Ajusta stock: body { product_id?: string, slug?: string, delta?: number, set?: number }
 export async function POST(req: NextRequest) {
   try {
@@ -29,11 +30,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: qErr?.message || 'Producto no encontrado' }, { status: 404 })
     }
 
+    // Productos con colores: sus existencias se cargan por color (panel de inventario o ficha).
+    const { count: colorCount } = await (supabase as any)
+      .from('product_colors').select('id', { count: 'exact', head: true }).eq('product_id', prod.id)
+    if (colorCount && colorCount > 0) {
+      return NextResponse.json({ message: 'Este producto tiene colores: carga sus existencias por color en Inventario' }, { status: 409 })
+    }
+
     const newStock = typeof set === 'number' ? Math.max(0, Math.floor(set)) : Math.max(0, Math.floor((prod.stock_quantity ?? 0) + Number(delta)))
 
     const { error: uErr, data } = await (supabase as any)
       .from('products')
-      .update({ stock_quantity: newStock, stock_status: newStock > 0 ? 'instock' : 'outofstock' })
+      // Solo existencias: llegar a 0 muestra «Agotado» al cliente, pero no oculta el producto.
+      .update({ stock_quantity: newStock })
       .eq('id', prod.id)
       .select('id, stock_quantity, stock_status')
       .single()

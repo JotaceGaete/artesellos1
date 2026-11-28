@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCategories } from '@/lib/useCategories';
 import { categoryLabelFrom } from '@/lib/categories';
+import { isSoldOut } from '@/lib/inventory';
 import { useEffect, useMemo, useState } from 'react';
 import ShippingEstimator from '@/components/ShippingEstimator';
 import ProductImageGallery from '@/components/ProductImageGallery';
@@ -237,7 +238,7 @@ Total: ${formatPrice(totalPrice)}
 
           {/* Stock Status */}
           <div className="flex items-center space-x-2">
-            {product.stock_status === 'instock' ? (
+            {!isSoldOut(product) ? (
               <>
                 <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                 <span className="text-green-600 font-medium">En stock</span>
@@ -267,7 +268,7 @@ Total: ${formatPrice(totalPrice)}
                   value={quantity}
                   onChange={(e) => setQuantity(parseInt(e.target.value, 10))}
                 >
-                  {Array.from({ length: Math.min(10, product.stock_quantity || 10) }, (_, i) => i + 1).map((num) => (
+                  {Array.from({ length: Math.max(1, Math.min(10, product.stock_quantity ?? 10)) }, (_, i) => i + 1).map((num) => (
                     <option key={`quantity-${num}`} value={num}>
                       {num}
                     </option>
@@ -286,6 +287,11 @@ Total: ${formatPrice(totalPrice)}
 
           {/* Botones de Acción */}
           <div className="border-t pt-6 space-y-3">
+            {isSoldOut(product) ? (
+              <div className="w-full bg-gray-200 text-gray-500 py-4 px-6 rounded-lg font-bold text-lg flex items-center justify-center cursor-not-allowed" aria-disabled="true">
+                Agotado por ahora
+              </div>
+            ) : (
             <Link
               href={paymentUrl}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 px-6 rounded-lg font-bold text-lg transition-colors flex items-center justify-center space-x-3 shadow-lg"
@@ -295,6 +301,7 @@ Total: ${formatPrice(totalPrice)}
               </svg>
               <span>Ir a Pagar</span>
             </Link>
+            )}
             
             <p className="text-center text-sm text-gray-600">o</p>
 

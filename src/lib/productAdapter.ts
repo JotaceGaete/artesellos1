@@ -29,7 +29,8 @@ export function adaptSupabaseProduct(supabaseProduct: SupabaseProduct): MockProd
     categories: adaptCategories(supabaseProduct.categories),
     attributes: adaptAttributes(supabaseProduct.attributes),
     stock_status: supabaseProduct.stock_status || 'instock',
-    stock_quantity: supabaseProduct.stock_quantity || 10,
+    // 0 es una existencia real (agotado); solo un valor ausente queda desconocido.
+    stock_quantity: typeof supabaseProduct.stock_quantity === 'number' ? supabaseProduct.stock_quantity : null,
     weight: supabaseProduct.weight?.toString() || '0.1',
     dimensions: {
       length: supabaseProduct.dimensions?.length?.toString() || '10',
