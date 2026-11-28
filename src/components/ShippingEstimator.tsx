@@ -4,6 +4,8 @@ import { useMemo, useState, useEffect } from 'react';
 import { formatPrice } from '@/lib/pricingUtils';
 
 interface ShippingEstimatorProps {
+  delivery?: 'shipping' | 'pickup';
+  quantity?: number;
   unitPrice: number; // precio unitario final (incluye recargos como tinta)
   onShippingCalculated?: (shipping: number) => void; // callback para notificar el costo de envío
 }
@@ -14,21 +16,17 @@ const FREE_THRESHOLD = 50000; // Envío gratis desde $50.000
 const REDUCED_RATE_THRESHOLD = 15000; // Tarifa reducida desde $15.000
 const REDUCED_RATE = 3500; // Costo de envío para pedidos > $15.000
 
-export default function ShippingEstimator({ unitPrice, onShippingCalculated }: ShippingEstimatorProps) {
-  const [quantity, setQuantity] = useState<number>(1);
+export function deliveryCost(subtotal: number, delivery: 'shipping' | 'pickup') {
+  return delivery === 'pickup' || subtotal >= FREE_THRESHOLD ? 0 : subtotal > REDUCED_RATE_THRESHOLD ? REDUCED_RATE : DEFAULT_TARIFF;
+}
+
+export default function ShippingEstimator({ unitPrice, onShippingCalculated, delivery = 'shipping', quantity: controlledQuantity }: ShippingEstimatorProps) {
+  const [localQuantity, setQuantity] = useState<number>(1);
+  const quantity = controlledQuantity ?? localQuantity;
 
   const subtotal = useMemo(() => unitPrice * quantity, [unitPrice, quantity]);
 
-  const shipping = useMemo(() => {
-    // Envío gratis desde $50.000
-    if (subtotal >= FREE_THRESHOLD) return 0;
-    
-    // Tarifa reducida de $3.500 para pedidos superiores a $15.000
-    if (subtotal > REDUCED_RATE_THRESHOLD) return REDUCED_RATE;
-    
-    // Para pedidos de $15.000 o menos, usar tarifa por defecto
-    return DEFAULT_TARIFF;
-  }, [subtotal]);
+  const shipping = deliveryCost(subtotal, delivery);
 
   const total = subtotal + shipping;
 
@@ -41,18 +39,18 @@ export default function ShippingEstimator({ unitPrice, onShippingCalculated }: S
 
   return (
     <div className="bg-gray-50 p-6 rounded-lg border">
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">🚚 Envío</h3>
-      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+      <h3 className="text-lg font-semibold text-gray-900 mb-2">{delivery === 'pickup' ? 'Retiro en tienda' : '🚚 Envío'}</h3>
+      {delivery === 'shipping' && <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
         <p className="text-sm text-blue-800">
           📦 <strong>Tarifas de envío:</strong><br/>
           • Pedidos hasta $15.000: {formatPrice(DEFAULT_TARIFF)}<br/>
           • <strong>Pedidos sobre $15.000: Solo {formatPrice(REDUCED_RATE)}</strong><br/>
           • Pedidos sobre $50.000: <strong>¡Envío GRATIS!</strong>
         </p>
-      </div>
+      </div>}
 
       {/* Cantidad */}
-      <div className="mb-6">
+      {controlledQuantity === undefined && <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
         <select
           value={quantity}
@@ -68,7 +66,7 @@ export default function ShippingEstimator({ unitPrice, onShippingCalculated }: S
         <p className="text-xs text-gray-500 mt-1">
           💡 Envío {formatPrice(REDUCED_RATE)} para compras sobre {formatPrice(REDUCED_RATE_THRESHOLD)} • Envío gratis desde {formatPrice(FREE_THRESHOLD)}
         </p>
-      </div>
+      </div>}
 
       {/* Resumen */}
       <div className="bg-white p-4 rounded-lg border">
@@ -83,8 +81,8 @@ export default function ShippingEstimator({ unitPrice, onShippingCalculated }: S
             <span>{formatPrice(subtotal)}</span>
           </div>
           <div className="flex justify-between">
-            <span>Envío:</span>
-            <span>{formatPrice(shipping)}</span>
+            <span>{delivery === 'pickup' ? 'Retiro en tienda:' : 'Envío:'}</span>
+            <span>{shipping === 0 ? 'Gratis' : formatPrice(shipping)}</span>
           </div>
           <div className="border-t pt-1 flex justify-between font-semibold">
             <span>Total:</span>
