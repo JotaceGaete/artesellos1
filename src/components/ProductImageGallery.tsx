@@ -8,10 +8,11 @@ import { ProductImage } from '@/types/product';
 interface ProductImageGalleryProps {
   images: ProductImage[];
   productName: string;
+  initialImageUrl?: string;
 }
 
-export default function ProductImageGallery({ images, productName }: ProductImageGalleryProps) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+export default function ProductImageGallery({ images, productName, initialImageUrl }: ProductImageGalleryProps) {
+  const [currentImageIndex, setCurrentImageIndex] = useState(() => Math.max(0, images.findIndex(image => image.src.trim() === initialImageUrl)));
   const [isStamping, setIsStamping] = useState(false);
 
   const currentImage = images[currentImageIndex] || images[0];

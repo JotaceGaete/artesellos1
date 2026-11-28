@@ -91,6 +91,18 @@ Total: ${formatPrice(totalPrice + shippingCost)}
     return `/pagar?monto=${total}&detalle=${encodeURIComponent(detalle + ' | ' + deliveryLabel)}`;
   }, [product.name, product.price, quantity, inkColor, inkSurcharge, shippingCost, selectedShell, colorVariants, deliveryLabel]);
 
+  const selectedVariant = colorVariants.find(v => v.color_slug === selectedShell);
+  const selectedImageUrl = selectedVariant?.image_url?.trim();
+  const galleryImages = useMemo(() => {
+    if (!selectedImageUrl || product.images.some(image => image.src.trim() === selectedImageUrl)) return product.images;
+    return [...product.images, {
+      id: Math.max(0, ...product.images.map(image => image.id)) + 1,
+      src: selectedImageUrl,
+      name: selectedVariant?.color_name || product.name,
+      alt: product.name + ' - ' + (selectedVariant?.color_name || ''),
+    }];
+  }, [product.images, product.name, selectedImageUrl, selectedVariant?.color_name]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
@@ -113,7 +125,7 @@ Total: ${formatPrice(totalPrice + shippingCost)}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
         {/* Product Images - Galería Moderna */}
         <div className="space-y-6">
-          <ProductImageGallery images={product.images} productName={product.name} />
+          <ProductImageGallery key={`${product.slug}:${selectedShell ?? ""}:${selectedImageUrl ?? ""}`} images={galleryImages} productName={product.name} initialImageUrl={selectedImageUrl} />
 
           {/* Selector de color de carcaza (variantes) */}
           {colorVariants.length > 0 && (
