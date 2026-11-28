@@ -32,6 +32,7 @@ interface Product {
     slug: string;
   }>;
   stock_status: 'instock' | 'outofstock' | 'onbackorder';
+  stock_quantity?: number | null;
   featured: boolean;
 }
 
@@ -79,7 +80,7 @@ export default function CategoryPage() {
       categories: wooProduct.categories,
       attributes: [],
       stock_status: wooProduct.stock_status,
-      stock_quantity: null,
+      stock_quantity: typeof wooProduct.stock_quantity === 'number' ? wooProduct.stock_quantity : null,
       weight: '',
       dimensions: {
         length: '',

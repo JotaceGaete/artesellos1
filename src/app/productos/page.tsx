@@ -31,6 +31,7 @@ interface WooCommerceProduct {
     slug: string;
   }>;
   stock_status: 'instock' | 'outofstock' | 'onbackorder';
+  stock_quantity?: number | null;
   featured: boolean;
 }
 
@@ -58,7 +59,7 @@ const convertWooCommerceToProductType = (wooProduct: WooCommerceProduct): Produc
     })),
     attributes: [],
     stock_status: wooProduct.stock_status,
-    stock_quantity: null,
+    stock_quantity: typeof wooProduct.stock_quantity === 'number' ? wooProduct.stock_quantity : null,
     weight: '',
     dimensions: { length: '', width: '', height: '' },
     tags: [],

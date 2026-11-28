@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { useCategories } from '@/lib/useCategories';
 import { categoryLabelFrom } from '@/lib/categories';
 import { useEffect, useMemo, useState } from 'react';
-import ShippingEstimator from '@/components/ShippingEstimator';
+import ShippingEstimator, { deliveryCost } from '@/components/ShippingEstimator';
 import ProductImageGallery from '@/components/ProductImageGallery';
 import { Product } from '@/types/product';
+import { isSoldOut } from '@/lib/inventory';
 import { formatPrice } from '@/lib/pricingUtils';
 import { MessageSquare, Zap, Tag, Clock } from 'lucide-react';
 
@@ -52,7 +53,9 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
   }, [product.slug])
 
   // Estado para el costo de envío (se actualiza desde ShippingEstimator)
-  const [shippingCost, setShippingCost] = useState<number>(0);
+  const [delivery, setDelivery] = useState<'shipping' | 'pickup'>('shipping');
+  const shippingCost = deliveryCost((parseFloat(product.price) + inkSurcharge) * quantity, delivery);
+  const deliveryLabel = delivery === 'pickup' ? 'Retiro en tienda (Bannen 83, local 4, Coronel)' : 'Envío a domicilio';
 
   // Generar mensaje de WhatsApp
   const whatsappMessage = useMemo(() => {
@@ -67,10 +70,12 @@ Detalles:
 ${selectedShellName ? `- Color de carcaza: ${selectedShellName}` : ''}
 
 Precio unitario: ${formatPrice(parseFloat(product.price) + inkSurcharge)}
-Total: ${formatPrice(totalPrice)}
+Modalidad: ${deliveryLabel}
+Entrega: ${shippingCost === 0 ? 'Gratis' : formatPrice(shippingCost)}
+Total: ${formatPrice(totalPrice + shippingCost)}
 
 ¿Podrían confirmarme disponibilidad y forma de pago?`;
-  }, [product.name, product.price, quantity, inkColor, inkSurcharge, selectedShell, colorVariants]);
+  }, [product.name, product.price, quantity, inkColor, inkSurcharge, selectedShell, colorVariants, deliveryLabel, shippingCost]);
 
   const whatsappUrl = `https://wa.me/56922384216?text=${encodeURIComponent(whatsappMessage)}`;
 
@@ -83,8 +88,8 @@ Total: ${formatPrice(totalPrice)}
     const selectedShellName = selectedShell ? colorVariants.find(v => v.color_slug === selectedShell)?.color_name || selectedShell : '';
     const detalle = `${quantity}_x_${product.name}${selectedShellName ? `_${selectedShellName}` : ''}_tinta_${inkColor}`.replace(/\s+/g, '_');
     
-    return `/pagar?monto=${total}&detalle=${encodeURIComponent(detalle)}`;
-  }, [product.name, product.price, quantity, inkColor, inkSurcharge, shippingCost, selectedShell, colorVariants]);
+    return `/pagar?monto=${total}&detalle=${encodeURIComponent(detalle + ' | ' + deliveryLabel)}`;
+  }, [product.name, product.price, quantity, inkColor, inkSurcharge, shippingCost, selectedShell, colorVariants, deliveryLabel]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -237,7 +242,7 @@ Total: ${formatPrice(totalPrice)}
 
           {/* Stock Status */}
           <div className="flex items-center space-x-2">
-            {product.stock_status === 'instock' ? (
+            {!isSoldOut(product) ? (
               <>
                 <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                 <span className="text-green-600 font-medium">En stock</span>
@@ -267,7 +272,7 @@ Total: ${formatPrice(totalPrice)}
                   value={quantity}
                   onChange={(e) => setQuantity(parseInt(e.target.value, 10))}
                 >
-                  {Array.from({ length: Math.min(10, product.stock_quantity || 10) }, (_, i) => i + 1).map((num) => (
+                  {Array.from({ length: Math.max(1, Math.min(10, product.stock_quantity ?? 10)) }, (_, i) => i + 1).map((num) => (
                     <option key={`quantity-${num}`} value={num}>
                       {num}
                     </option>
@@ -278,14 +283,26 @@ Total: ${formatPrice(totalPrice)}
 
           {/* Estimador de envío */}
           <div className="border-t pt-6">
+            <fieldset className="mb-4 space-y-2">
+              <legend className="font-semibold mb-2">Modalidad de entrega</legend>
+              <label className="flex gap-2 items-center"><input type="radio" name="delivery" checked={delivery === 'shipping'} onChange={() => setDelivery('shipping')} /> Envío a domicilio</label>
+              <label className="flex gap-2 items-center"><input type="radio" name="delivery" checked={delivery === 'pickup'} onChange={() => setDelivery('pickup')} /> Retiro en tienda — Gratis</label>
+              {delivery === 'pickup' && <p className="text-sm text-gray-600">Bannen 83, local 4, Coronel</p>}
+            </fieldset>
             <ShippingEstimator 
               unitPrice={parseFloat(product.price) + inkSurcharge}
-              onShippingCalculated={setShippingCost}
+              delivery={delivery}
+              quantity={quantity}
             />
           </div>
 
           {/* Botones de Acción */}
           <div className="border-t pt-6 space-y-3">
+            {isSoldOut(product) ? (
+              <div className="w-full bg-gray-200 text-gray-500 py-4 px-6 rounded-lg font-bold text-lg flex items-center justify-center cursor-not-allowed" aria-disabled="true">
+                Agotado por ahora
+              </div>
+            ) : (
             <Link
               href={paymentUrl}
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 px-6 rounded-lg font-bold text-lg transition-colors flex items-center justify-center space-x-3 shadow-lg"
@@ -295,6 +312,7 @@ Total: ${formatPrice(totalPrice)}
               </svg>
               <span>Ir a Pagar</span>
             </Link>
+            )}
             
             <p className="text-center text-sm text-gray-600">o</p>
 

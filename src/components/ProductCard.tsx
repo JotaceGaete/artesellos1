@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Product } from '@/types/product';
 import { Eye } from 'lucide-react';
 import { resolveAssetUrl } from '@/lib/assetUrl';
+import { isSoldOut } from '@/lib/inventory';
 
 interface ProductCardProps {
   product: Product;
@@ -76,7 +77,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         )}
 
         {/* Badge de sin stock */}
-        {product.stock_status === 'outofstock' && (
+        {isSoldOut(product) && (
           <span className="absolute top-3 right-3 px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded-md shadow-sm">
             Agotado
           </span>
@@ -114,7 +115,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           </span>
 
           {/* Estado de stock (texto pequeño) */}
-          {product.stock_status === 'instock' && (
+          {!isSoldOut(product) && (
             <span className="text-xs text-green-600 font-medium">
               ✓ Disponible
             </span>
