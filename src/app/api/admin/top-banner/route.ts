@@ -7,13 +7,18 @@ import { requireAdminSession } from '@/lib/adminSession'
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const includeInactive = req.nextUrl.searchParams.get('all') === 'true'
+  if (includeInactive) {
+    const authError = await requireAdminSession(req)
+    if (authError) return authError
+  }
   const supabase = createSupabaseAdmin()
-  const { data, error } = await supabase
+  const query = supabase
     .from('top_banner_messages')
     .select('*')
-    .eq('active', true)
     .order('order_index', { ascending: true })
+  const { data, error } = await (includeInactive ? query : query.eq('active', true))
   if (error) return NextResponse.json({ message: error.message }, { status: 500 })
   return NextResponse.json({ items: data })
 }
