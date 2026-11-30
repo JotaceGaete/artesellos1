@@ -1,6 +1,8 @@
 import Link from 'next/link';
 
 const cards = [
+  { href: '/admin/slider', icon: '🖼', title: 'Slider', description: 'Gestionar imágenes y textos de portada', color: 'indigo' },
+  { href: '/admin/top-banner', icon: '📢', title: 'Banner superior', description: 'Gestionar mensajes promocionales', color: 'amber' },
   {
     href: '/admin/productos',
     icon: '📦',
