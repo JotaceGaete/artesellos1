@@ -9,6 +9,8 @@ const links = [
   { href: '/admin/productos/nuevo', label: '➕ Nuevo producto' },
   { href: '/admin/inventario', label: '📋 Inventario' },
   { href: '/admin/categorias', label: '🗂 Categorías' },
+  { href: '/admin/slider', label: '🖼 Slider' },
+  { href: '/admin/top-banner', label: '📢 Banner superior' },
   { href: '/admin/knowledge-base', label: '🧠 Conocimiento' },
 ];
 
