@@ -13,7 +13,7 @@ export default function AdminTopBannerPage() {
 
   const load = async () => {
     setError(null)
-    const res = await fetch('/api/admin/top-banner', { cache: 'no-store' })
+    const res = await fetch('/api/admin/top-banner?all=true', { cache: 'no-store' })
     const data = await res.json()
     if (!res.ok) return setError(data?.message || 'Error cargando mensajes')
     setItems(data.items || [])
