@@ -43,7 +43,7 @@ export default function ClientProviders({ children }: { children: React.ReactNod
               <Footer />
             </div>
           )}
-          <FloatingWhatsApp />
+          {!isConsultasRoute && <FloatingWhatsApp />}
           {!isConsultasRoute && <ChatInterface />}
         </div>
       </FavoritesProvider>
