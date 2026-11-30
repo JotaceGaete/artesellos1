@@ -30,15 +30,19 @@ export default function ClientProviders({ children }: { children: React.ReactNod
   return (
     <CartProvider>
       <FavoritesProvider>
-        <div className="min-h-screen flex flex-col">
+        <div className={isConsultasRoute ? "h-[100dvh] flex flex-col overflow-hidden" : "min-h-screen flex flex-col"}>
           <TopBanner />
           <Navbar />
           <WholesaleLevelBanner />
-          <main className="flex-1">
+          <main className={isConsultasRoute ? "flex-1 min-h-0 overflow-hidden [&>main]:h-full" : "flex-1"}>
             {children}
           </main>
-          <GlobalConversionCta />
-          <Footer />
+          {!isConsultasRoute && (
+            <div className="hidden md:block">
+              <GlobalConversionCta />
+              <Footer />
+            </div>
+          )}
           <FloatingWhatsApp />
           {!isConsultasRoute && <ChatInterface />}
         </div>
