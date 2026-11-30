@@ -36,7 +36,7 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
   // const availableColors = product.customization_options?.color_options?.available_colors || [];
   // const hasMultipleColors = availableColors.length > 1;
 
-  // Cargar variantes de colores de carcaza (si existen)
+  // Cargar variantes de colores de carcasa (si existen)
   useEffect(() => {
     const loadColors = async () => {
       try {
@@ -67,7 +67,7 @@ export default function ProductPageClient({ product }: ProductPageClientProps) {
 Detalles:
 - Cantidad: ${quantity}
 - Color de tinta: ${inkColor}${inkSurcharge > 0 ? ' (+$2.000)' : ''}
-${selectedShellName ? `- Color de carcaza: ${selectedShellName}` : ''}
+${selectedShellName ? `- Color de carcasa: ${selectedShellName}` : ''}
 
 Precio unitario: ${formatPrice(parseFloat(product.price) + inkSurcharge)}
 Modalidad: ${deliveryLabel}
@@ -127,10 +127,10 @@ Total: ${formatPrice(totalPrice + shippingCost)}
         <div className="space-y-6">
           <ProductImageGallery key={`${product.slug}:${selectedShell ?? ""}:${selectedImageUrl ?? ""}`} images={galleryImages} productName={product.name} initialImageUrl={selectedImageUrl} />
 
-          {/* Selector de color de carcaza (variantes) */}
+          {/* Selector de color de carcasa (variantes) */}
           {colorVariants.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-lg font-medium text-gray-900">Color de carcaza</h3>
+              <h3 className="text-lg font-medium text-gray-900">Color de carcasa</h3>
               <div className="flex flex-wrap gap-2">
                 {colorVariants.map((variant) => {
                   const disabled = (variant.stock_quantity ?? 0) <= 0
