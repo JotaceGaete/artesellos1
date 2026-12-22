@@ -16,6 +16,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!Number.isSafeInteger(data.quantity) || data.quantity < 1) {
+      return NextResponse.json(
+        { error: 'La cantidad debe ser un número entero de al menos 1 unidad' },
+        { status: 400 }
+      );
+    }
+
     // Guardar en Supabase
     await supabaseUtils.createQuoteRequest({
       customer_email: data.customer_email,
