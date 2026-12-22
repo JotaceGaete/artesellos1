@@ -24,8 +24,8 @@ export const carouselSlides = [
   {
     id: 3,
     title: "Entrega Rápida",
-    subtitle: "Recibe tu pedido en tiempo récord",
-    description: "Envío express 24-48h disponible. Envío gratis en compras superiores a $50.000. Seguimiento en tiempo real.",
+    subtitle: "Fabricación rápida y despacho a todo Chile",
+    description: "Fabricación habitual en 24–48 horas hábiles, según disponibilidad. El tiempo de transporte depende del destino. Envío gratis desde $50.000.",
     buttonText: "Ver Envíos",
     buttonLink: "/contacto",
     backgroundColor: "bg-gradient-to-r from-orange-500 to-red-500",
