@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/lib/cartContext';
+import { deliveryCost } from '@/components/ShippingEstimator';
 import { supabaseUtils } from '@/lib/supabase';
 
 interface CheckoutFormData {
@@ -142,10 +143,8 @@ export default function CheckoutPage() {
   }, [formData.shipping_address, formData.same_address]);
 
   const calculateShipping = () => {
-    // Lógica simple de cálculo de envío
-    const subtotal = cart.total;
-    if (subtotal > 50000) return 0; // Envío gratis sobre $50.000
-    return 5000; // $5.000 de envío
+    // Usar las mismas tarifas que se muestran en las fichas de producto.
+    return deliveryCost(cart.total, 'shipping');
   };
 
   const calculateTax = () => {

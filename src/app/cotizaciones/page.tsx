@@ -21,7 +21,7 @@ export default function CotizacionesPage() {
     customer_email: '',
     customer_phone: '',
     company: '',
-    quantity: 100,
+    quantity: 1,
     description: '',
   });
 
@@ -34,7 +34,7 @@ export default function CotizacionesPage() {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: name === 'quantity' ? parseInt(value) : value,
+      [name]: name === 'quantity' ? Number(value) : value,
     }));
   };
 
@@ -80,6 +80,10 @@ export default function CotizacionesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!Number.isSafeInteger(formData.quantity) || formData.quantity < 1) {
+      setSubmitError('Ingresa una cantidad entera de al menos 1 timbre.');
+      return;
+    }
     setIsSubmitting(true);
     setSubmitError('');
 
@@ -178,9 +182,9 @@ export default function CotizacionesPage() {
               Información de contacto
             </h3>
             <div className="space-y-2 text-gray-600">
-              <p>📧 jotacegaete@gmail.com</p>
-              <p>📱 WhatsApp: +56 9 XXXX XXXX</p>
-              <p>🏢 Santiago, Chile</p>
+              <p>📧 <a href="mailto:contacto@artesellos.cl" className="hover:underline">contacto@artesellos.cl</a></p>
+              <p>📱 <a href="https://wa.me/56922384216" target="_blank" rel="noopener noreferrer" className="hover:underline">WhatsApp: +56 9 22384216</a></p>
+              <p>🏢 Coronel, Región del Biobío, Chile</p>
             </div>
           </div>
         </div>
@@ -259,21 +263,18 @@ export default function CotizacionesPage() {
                 <label htmlFor="quantity" className="block text-sm font-medium text-gray-700 mb-1">
                   Cantidad aproximada *
                 </label>
-                <select
+                <input
+                  type="number"
                   id="quantity"
                   name="quantity"
+                  min={1}
+                  step={1}
                   required
-                  value={formData.quantity}
+                  value={formData.quantity || ''}
                   onChange={handleInputChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                >
-                  <option value={50}>50 unidades</option>
-                  <option value={100}>100 unidades</option>
-                  <option value={200}>200 unidades</option>
-                  <option value={500}>500 unidades</option>
-                  <option value={1000}>1000 unidades</option>
-                  <option value={2000}>2000+ unidades</option>
-                </select>
+                />
+                <p className="text-sm text-gray-500 mt-1">Cotiza desde 1 unidad.</p>
               </div>
 
               <div>
@@ -348,8 +349,9 @@ export default function CotizacionesPage() {
               ¿Cuál es el tiempo de entrega?
             </h3>
             <p className="text-gray-600">
-              Para pedidos estándar, 7-10 días hábiles. Para pedidos personalizados grandes,
-              coordinamos plazos según la complejidad.
+              La fabricación de pedidos estándar suele tomar entre 24 y 48 horas hábiles, según disponibilidad.
+              Confirmamos el plazo al cotizar, especialmente para pedidos grandes o diseños complejos.
+              El tiempo de transporte depende del destino.
             </p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow-sm border">
@@ -357,8 +359,7 @@ export default function CotizacionesPage() {
               ¿Cuál es la cantidad mínima?
             </h3>
             <p className="text-gray-600">
-              No tenemos cantidad mínima para cotizaciones personalizadas.
-              Podemos trabajar desde 50 unidades en adelante.
+              Puedes cotizar desde 1 unidad. También ofrecemos precios especiales para pedidos por volumen.
             </p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow-sm border">
@@ -366,8 +367,8 @@ export default function CotizacionesPage() {
               ¿Incluyen envío?
             </h3>
             <p className="text-gray-600">
-              Sí, todos nuestros precios incluyen envío a domicilio dentro de Chile.
-              Para envíos internacionales, cotizamos por separado.
+              El despacho a domicilio dentro de Chile se informa por separado en la cotización, si corresponde.
+              En las fichas de producto del catálogo puedes consultar las tarifas vigentes o elegir retiro gratuito en Coronel.
             </p>
           </div>
           <div className="bg-white p-6 rounded-lg shadow-sm border">

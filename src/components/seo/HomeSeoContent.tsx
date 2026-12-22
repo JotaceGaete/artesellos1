@@ -62,13 +62,14 @@ export default function HomeSeoContent() {
             Timbres de goma en Coronel y Concepción
           </h2>
           <p className="mb-4 text-base leading-relaxed text-gray-700">
-            Atendemos con retiro y envíos desde nuestra base en la Región del Biobío, con foco en{" "}
+            Fabricamos y despachamos desde nuestra base en la Región del Biobío, con foco en{" "}
             <strong>Coronel</strong> y <strong>Concepción</strong>, conectando también con{" "}
             <strong>Lota</strong>, <strong>Arauco</strong>, <strong>Curanilahue</strong>,{" "}
             <strong>San Pedro de la Paz</strong> y otras comunas de <strong>Chile</strong> dentro
             de la provincia y el <strong>Biobío</strong>. Si necesitas un timbre con urgencia para
             tu negocio local o despacho a otra región, coordina con nosotros y te indicamos
-            alternativas según plazo y tipo de producto.
+            alternativas según plazo y tipo de producto. También puedes elegir retiro gratuito en Coronel
+            desde la ficha del producto y coordinar la entrega con nosotros.
           </p>
           <p className="text-base leading-relaxed text-gray-700">
             Conocer el territorio nos permite orientarte en logística y tiempos reales; igual

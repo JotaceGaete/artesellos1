@@ -44,8 +44,8 @@ export default function ShippingEstimator({ unitPrice, onShippingCalculated, del
         <p className="text-sm text-blue-800">
           📦 <strong>Tarifas de envío:</strong><br/>
           • Pedidos hasta $15.000: {formatPrice(DEFAULT_TARIFF)}<br/>
-          • <strong>Pedidos sobre $15.000: Solo {formatPrice(REDUCED_RATE)}</strong><br/>
-          • Pedidos sobre $50.000: <strong>¡Envío GRATIS!</strong>
+          • <strong>Pedidos sobre $15.000 y bajo $50.000: {formatPrice(REDUCED_RATE)}</strong><br/>
+          • Pedidos desde $50.000: <strong>¡Envío GRATIS!</strong>
         </p>
       </div>}
 
